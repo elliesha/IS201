@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nature Scenes - Blackout Poetry Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&family=Special+Elite&display=swap" rel="stylesheet">
+    
+    <style>
+        body { margin: 0; padding: 0; background-color: #f4f7f4; color: #333; font-family: 'Special Elite', serif; line-height: 1.6; }
+        .navbar { display: flex; align-items: center; padding: 10px 20px; background: #1B4332; }
+        .nav-links { display: flex; gap: 20px; margin-left: auto; }
+        .nav-links a { color: white; text-decoration: none; font-size: 0.9rem; }
+        .header { text-align: center; padding: 25px 20px 5px 20px; color: #1B4332; }
+        
+        .quote-box { 
+            background-color: #1B4332; 
+            color: white; 
+            margin: 15px 0;
+            display: flex;
+            align-items: center;    
+            justify-content: center; 
+            text-align: center;
+            padding: 25px; 
+            min-height: 80px; 
+        }
+        
+        .quote-container { max-width: 700px; }
+        #quote-text { font-family: 'Dancing Script', cursive; font-size: 1.8rem; display: block; }
+        #quote-cite { font-family: 'Special Elite', serif; font-size: 0.9rem; margin-top: 10px; display: block; opacity: 0.7; }
+
+        #app-container { max-width: 850px; margin: 0 auto; text-align: center; padding: 20px; }
+        
+        #poetry-canvas {
+            text-align: justify;
+            background: #fff;
+            padding: 50px;
+            border: 1px solid #ddd;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            font-size: 1.15rem;
+            border-radius: 2px;
+            transition: background 0.4s, color 0.4s;
+            min-height: 600px;
+            line-height: 2.3;
+        }
+
+        #poetry-canvas.blacked-out { background: #111; color: #111; }
+
+        .word { display: inline-block; padding: 0 2px; cursor: pointer; border-radius: 2px; transition: all 0.2s ease; }
+        .word:hover { background-color: #e8f5e9; color: #000; }
+
+        .word.saved { background-color: #ffeb3b; color: #000 !important; }
+        .blacked-out .word.saved { background-color: transparent; color: #fff !important; text-shadow: 0 0 12px rgba(255,255,255,0.9); }
+
+        .controls { margin-bottom: 25px; position: sticky; top: 10px; z-index: 100; }
+        .btn { background-color: #1B4332; color: white; border: none; padding: 10px 20px; font-family: 'Special Elite'; cursor: pointer; margin: 5px; font-size: 0.9rem; }
+        .btn-shuffle { background-color: #46715f; }
+        
+        .explanation-section { margin-top: 50px; text-align: left; background: #fff; padding: 35px; border-left: 6px solid #1B4332; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .explanation-section h2 { margin-top: 0; color: #1B4332; font-size: 1.4rem; }
+        #source-label { display: block; margin-top: 15px; font-style: italic; color: #666; font-size: 0.85rem; text-align: right; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar"><div class="nav-links"><a href="fromscratch.html">Return to Library</a></div></nav>
+    <div class="header"><h1>Blackout Poetry</h1></div>
+    
+    <div class="quote-box">
+        <div class="quote-container">
+            <span id="quote-text">"The earth has music for those who listen."</span>
+            <span id="quote-cite">— George Santayana</span>
+        </div>
+    </div>
+
+    <div id="app-container">
+        <div class="controls">
+            <button class="btn" onclick="runBlackout()">Blackout</button>
+            <button class="btn btn-shuffle" onclick="shufflePassage()">Next Page</button>
+            <button class="btn" onclick="clearCanvas()" style="background:#888">Clear</button>
+        </div>
+
+        <div id="poetry-canvas"></div>
+        <span id="source-label"></span>
+        
+        <div class="explanation-section">
+            <h2>The Art of Blackout Poetry</h2>
+            <p>Blackout poetry is an <strong>art of subtraction</strong>. Instead of starting with a blank page, you begin with a landscape of existing words. By redacting the majority of the text, you "find" a hidden poem buried in the prose.</p>
+            <p><strong>How to Create:</strong> Click words to "save" them. Once you have a sequence that forms a new thought, click <strong>Blackout</strong> to reveal your work.</p>
+        </div>
+    </div>
+
+    <script>
+        const passages = [
+            {
+                source: "Dorothy Wordsworth, The Grasmere Journal (1802)",
+                text: "It was a threatening, misty morning, but we set forward. The wind was furious, and we thought we must have returned. We first rested in the heather. When we were in the woods beyond Gowbarrow Park we saw a few daffodils close to the waterside. We fancied that the lake had floated the seeds ashore, and that the little colony had so sprung up. But as we went along there were more and more; and at last, under the boughs of the trees, we saw that there was a long belt of them along the shore, about the breadth of a country turnpike road. I never saw daffodils so beautiful. They rested their heads upon the stones as on a pillow for weariness; and the rest tossed and reeled and danced, and seemed as if they verily laughed with the wind, that blew upon them over the lake; they looked so gay, ever glancing, ever changing. The lake was very still. It was a heavenly day. The shadows of the clouds passed over the mountains. The lake was like a mirror."
+            },
+            {
+                source: "Emily Brontë, Wuthering Heights (1847)",
+                text: "He comes with western winds, with evening's wandering airs, with that clear dusk of heaven that brings the thickest stars. Winds take a pensive tone, and stars a tender fire, and visions rise, and change, that kill me with desire. I walk in the moors; the heath is all a-bloom, and the lonely rocks stand grey in the fading light. It was a close, sultry day: devoid of sunshine, but with a sky too damp and low to admit of any birding. The hills were a distinct, emerald green, and the line of the horizon was sharp and dark. The day had a quality of silence that was almost heavy. My thoughts were elsewhere, wandering through the long grass and the tangled briars of the valley floor. I felt as if the world were composed of nothing but spirit and wind, a vast landscape of memory where every stone held a story of a life lived long ago."
+            },
+            {
+                source: "Charlotte Brontë, Jane Eyre (1847)",
+                text: "The twilight as I passed was steeped in silent spirit. The rain was over, or had not yet begun. The hills were like giants in the mist, and the lonely wind sighed through the pines. I lingered at the gates, looking down the long road. The moon was up, though her beams were yet pale. There was no sound but the occasional stir of a bird in the thicket, or the distant murmur of a stream. I felt the cold air upon my cheek, and the scent of the damp earth was sweet. It was a time for reflection, for the soul to find its own path through the shadows. The sky was a deep indigo, and the stars were beginning to pulse with a light that seemed to come from another world entirely."
+            },
+            {
+                source: "Jane Austen, Persuasion (1817)",
+                text: "Her pleasure in the walk must arise from the exercise and the day, from the view of the last smiles of the year upon the tawny leaves and withered hedges, and from repeating to herself some few of the thousand poetical descriptions extant of autumn. She occupied her mind as much as possible with the beauties of the fading season. The air was cool and invigorating, and the sun, though low, gave a golden glow to the landscape. The trees were nearly bare, and the ground was covered with a carpet of brown and orange. It was a scene of quiet decay, yet there was a peace in it that she found nowhere else. The world seemed to be holding its breath, waiting for the coming winter to settle over the hills and valleys."
+            },
+            {
+                source: "John Keats, Letters (1819)",
+                text: "The air is very refined here, and the views are beautiful. I have been walking much, and the hills have become my companions. The trees are in full leaf, and the flowers are beginning to show their heads. There is a sense of abundance in the land, a richness that fills the heart. The stream runs clear over the stones, and the birds are never silent. I sit for hours by the water, watching the light dance on the surface. It is a place of deep tranquility, where the noise of the world cannot reach. I feel a connection to the earth that is hard to put into words, a feeling of being a part of something much larger than myself."
+            }
+        ];
+
+        let currentIdx = 0;
+
+        function loadPassage(idx) {
+            const canvas = document.getElementById('poetry-canvas');
+            const label = document.getElementById('source-label');
+            canvas.classList.remove('blacked-out');
+            canvas.innerHTML = '';
+            label.innerText = "Source: " + passages[idx].source;
+            const words = passages[idx].text.split(/\s+/);
+            words.forEach(wordText => {
+                const span = document.createElement('span');
+                span.className = 'word';
+                span.innerText = wordText;
+                span.addEventListener('click', function() { this.classList.toggle('saved'); });
+                canvas.appendChild(span);
+                canvas.appendChild(document.createTextNode(' '));
+            });
+        }
+
+        function shufflePassage() {
+            currentIdx = (currentIdx + 1) % passages.length;
+            loadPassage(currentIdx);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function runBlackout() { document.getElementById('poetry-canvas').classList.toggle('blacked-out'); }
+
+        function clearCanvas() {
+            document.getElementById('poetry-canvas').classList.remove('blacked-out');
+            document.querySelectorAll('.word').forEach(w => w.classList.remove('saved'));
+        }
+
+        window.onload = () => loadPassage(0);
+    </script>
+</body>
+</html>

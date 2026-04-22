@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Poetic Landscapes: Monet Jigsaw</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&family=Special+Elite&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --site-green: #1B4332;
+            --hover-green: rgb(161, 190, 161);
+        }
+
+        body {
+            font-family: 'Special Elite', system-ui, serif;
+            background-color: #ffffff;
+            margin: 0;
+            padding: 0;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            line-height: 1.6;
+        }
+
+        .navbar {
+            display: flex;
+            align-items: center;
+            padding: 10px 20px;
+            background: var(--site-green);
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;      
+            margin-left: auto;  
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .header { 
+            text-align: center;  
+            margin-top: 25px;
+            margin-bottom: 10px;
+            color: var(--site-green); 
+        }
+
+        .quote-box { 
+            width: 100%;
+            background-color: #1B4332; 
+            color: white; 
+            margin: 15px 0 30px 0;
+            text-align: center;
+            padding: 25px 0; 
+        }
+
+        #quote-text { font-family: 'Dancing Script', cursive; font-size: 1.6rem; display: block; }
+        #quote-cite { font-family: 'Special Elite', serif; font-size: 0.9rem; margin-top: 10px; display: block; opacity: 0.7; }
+
+        .btn-container { display: flex; gap: 10px; }
+
+        button {
+            padding: 12px 30px;
+            border: none;
+            background-color: var(--site-green);
+            color: white;
+            font-family: 'Special Elite', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 25px;
+            font-size: 0.9rem;
+        }
+
+        button:hover {
+            background-color: var(--hover-green);
+            color: var(--site-green);
+        }
+
+        .btn-hint { background-color: #46715f; }
+
+        #game-container {
+            background: white;
+            padding: 15px;
+            border: 1px solid #ddd;
+            box-shadow: 10px 10px 0px var(--site-green);
+            margin-bottom: 20px;
+        }
+
+        canvas { display: block; cursor: grab; background-color: #fff; }
+        canvas:active { cursor: grabbing; }
+
+        #message {
+            font-family: 'Special Elite', sans-serif;
+            color: var(--site-green);
+            height: 30px;
+            font-weight: bold;
+            margin-bottom: 40px;
+        }
+
+        @keyframes glimmer {
+            0% { filter: brightness(1); }
+            50% { filter: brightness(1.3) sepia(0.2); }
+            100% { filter: brightness(1); }
+        }
+
+        .complete-glow { animation: glimmer 1.5s ease-in-out; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-links">
+            <a href="fromscratch.html">Return to Library</a>
+        </div>
+    </nav>
+
+    <div class="header">
+        <h1>Scenes to inspire any poet...</h1>
+    </div>
+
+    <div class="quote-box">
+        <span id="quote-text">"I guess it must be the flag of my disposition, out of hopeful green stuff woven."</span>
+        <span id="quote-cite">- Walt Whitman</span>
+    </div>
+
+    <div class="btn-container">
+        <button id="reset-btn">New Puzzle</button>
+        <button id="hint-btn" class="btn-hint">Need a Hint?</button>
+    </div>
+
+    <div id="game-container">
+        <canvas id="puzzle-canvas"></canvas>
+    </div>
+
+    <div id="message"></div>
+
+    <script>
+        const canvas = document.getElementById('puzzle-canvas');
+        const ctx = canvas.getContext('2d');
+        const resetBtn = document.getElementById('reset-btn');
+        const hintBtn = document.getElementById('hint-btn');
+        const message = document.getElementById('message');
+
+        const paintings = [
+            "assets/img/garden.jpg",
+            "assets/img/cliff.jpg",
+            "assets/img/seine.jpg",
+            "assets/img/meadow.jpg",
+            "assets/img/poppies.jpg"
+        ];
+
+        let img = new Image();
+        let pieces = [];
+        let frameWidth = 500; 
+        let galleryWidth = 500; 
+        const rows = 4; 
+        const cols = 5; 
+        let pieceWidth, pieceHeight;
+        let selectedPiece = null;
+        let isComplete = false;
+        let currentPainting = "";
+
+        function playSnapSound() {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(400, audioCtx.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.1);
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.1);
+        }
+
+        function initPuzzle() {
+            canvas.classList.remove('complete-glow');
+            let nextPainting;
+            do {
+                nextPainting = paintings[Math.floor(Math.random() * paintings.length)];
+            } while (nextPainting === currentPainting);
+            
+            currentPainting = nextPainting;
+            img.src = currentPainting;
+
+            img.onload = () => {
+                isComplete = false;
+                message.innerText = "";
+                const ratio = img.height / img.width;
+                const frameHeight = frameWidth * ratio;
+                canvas.width = frameWidth + galleryWidth;
+                canvas.height = frameHeight;
+                pieceWidth = frameWidth / cols;
+                pieceHeight = frameHeight / rows;
+                createPieces();
+                distributeInGallery();
+                draw();
+            };
+        }
+
+        function createPieces() {
+            pieces = [];
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    pieces.push({
+                        sx: c * (img.width / cols),
+                        sy: r * (img.height / rows),
+                        sw: img.width / cols,
+                        sh: img.height / rows,
+                        currentX: 0,
+                        currentY: 0,
+                        correctX: c * pieceWidth,
+                        correctY: r * pieceHeight,
+                        isSolved: false,
+                        flash: false // Track localized pulse
+                    });
+                }
+            }
+        }
+
+        function distributeInGallery() {
+            const shuffled = [...pieces].sort(() => Math.random() - 0.5);
+            shuffled.forEach((p, index) => {
+                const r = Math.floor(index / cols);
+                const c = index % cols;
+                p.currentX = frameWidth + (c * pieceWidth);
+                p.currentY = r * pieceHeight;
+                p.isSolved = false;
+            });
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#fff";
+            ctx.fillRect(0, 0, frameWidth, canvas.height);
+            
+            // Draw grid lines
+            if (!isComplete) {
+                ctx.strokeStyle = "#e8eee8"; 
+                ctx.lineWidth = 1;
+                for (let r = 0; r <= rows; r++) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, r * pieceHeight);
+                    ctx.lineTo(frameWidth, r * pieceHeight);
+                    ctx.stroke();
+                }
+                for (let c = 0; c <= cols; c++) {
+                    ctx.beginPath();
+                    ctx.moveTo(c * pieceWidth, 0);
+                    ctx.lineTo(c * pieceWidth, canvas.height);
+                    ctx.stroke();
+                }
+            }
+
+            // Draw center divider
+            ctx.strokeStyle = "#1B4332";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(frameWidth, 0);
+            ctx.lineTo(frameWidth, canvas.height);
+            ctx.stroke();
+
+            pieces.forEach(p => {
+                ctx.drawImage(img, p.sx, p.sy, p.sw, p.sh, p.currentX, p.currentY, pieceWidth, pieceHeight);
+                
+                // If this piece was just snapped, draw the "localized pulse" highlight
+                if (p.flash) {
+                    ctx.fillStyle = "rgba(255, 255, 255, 0.4)";
+                    ctx.fillRect(p.currentX, p.currentY, pieceWidth, pieceHeight);
+                    ctx.strokeStyle = "white";
+                    ctx.lineWidth = 4;
+                    ctx.strokeRect(p.currentX, p.currentY, pieceWidth, pieceHeight);
+                } else if (!isComplete && !p.isSolved) {
+                    ctx.strokeStyle = "rgba(27, 67, 50, 0.2)";
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(p.currentX, p.currentY, pieceWidth, pieceHeight);
+                }
+            });
+        }
+
+        function triggerLocalPulse(piece) {
+            piece.flash = true;
+            draw();
+            setTimeout(() => {
+                piece.flash = false;
+                draw();
+            }, 150);
+        }
+
+        canvas.addEventListener('mousedown', e => {
+            if (isComplete) return;
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = (e.clientX - rect.left) * (canvas.width / rect.width);
+            const mouseY = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+            for (let i = pieces.length - 1; i >= 0; i--) {
+                const p = pieces[i];
+                if (mouseX > p.currentX && mouseX < p.currentX + pieceWidth &&
+                    mouseY > p.currentY && mouseY < p.currentY + pieceHeight && !p.isSolved) {
+                    selectedPiece = p;
+                    pieces.splice(i, 1);
+                    pieces.push(selectedPiece);
+                    break;
+                }
+            }
+        });
+
+        window.addEventListener('mousemove', e => {
+            if (!selectedPiece) return;
+            const rect = canvas.getBoundingClientRect();
+            selectedPiece.currentX = (e.clientX - rect.left) * (canvas.width / rect.width) - pieceWidth / 2;
+            selectedPiece.currentY = (e.clientY - rect.top) * (canvas.height / rect.height) - pieceHeight / 2;
+            draw();
+        });
+
+        window.addEventListener('mouseup', () => {
+            if (!selectedPiece) return;
+            const snapThreshold = 35; 
+            if (Math.abs(selectedPiece.currentX - selectedPiece.correctX) < snapThreshold &&
+                Math.abs(selectedPiece.currentY - selectedPiece.correctY) < snapThreshold) {
+                
+                selectedPiece.currentX = selectedPiece.correctX;
+                selectedPiece.currentY = selectedPiece.correctY;
+                selectedPiece.isSolved = true;
+                
+                playSnapSound();
+                triggerLocalPulse(selectedPiece);
+            }
+            selectedPiece = null;
+            checkWin();
+            draw();
+        });
+
+        hintBtn.addEventListener('click', () => {
+            if (isComplete) return;
+            const unsolved = pieces.filter(p => !p.isSolved);
+            if (unsolved.length > 0) {
+                const target = unsolved[Math.floor(Math.random() * unsolved.length)];
+                target.currentX = target.correctX;
+                target.currentY = target.correctY;
+                target.isSolved = true;
+                playSnapSound();
+                triggerLocalPulse(target);
+                checkWin();
+                draw();
+            }
+        });
+
+        function checkWin() {
+            if (pieces.every(p => p.isSolved)) {
+                isComplete = true;
+                message.innerText = "The landscape is woven whole.";
+                canvas.classList.add('complete-glow');
+            }
+        }
+
+        resetBtn.addEventListener('click', initPuzzle);
+        initPuzzle();
+    </script>
+</body>
+</html>

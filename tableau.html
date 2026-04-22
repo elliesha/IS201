@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Poetry Rabbit Hole</title>
+    <link rel="stylesheet" href="css/fromscratchstyles.css">
+</head>
+<body>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Special+Elite&display=swap" rel="stylesheet">
+<div class="footer">
+    <br><br>
+    <h2>A look into a very interesting poetry project in Paris...</h1>
+    <br>
+</div>
+    <br><br>
+    <div class='tableauPlaceholder' id='vizRomantic' style='position: relative'>
+  <noscript>
+    <a href='#'>
+      <img alt='Visualization'
+           src='https://public.tableau.com/static/images/PO/POTSv0_3/Main/1.png'
+           style='border: none' />
+    </a>
+  </noscript>
+  <object class='tableauViz' style='display:none;'>
+    <param name='host_url' value='https://public.tableau.com/' />
+    <param name='name' value='POTSv0_3/Main' />
+    <param name='tabs' value='no' />
+    <param name='toolbar' value='yes' />
+  </object>
+</div>
+
+<script type='text/javascript'>
+  var divElement = document.getElementById('vizRomantic');
+  var vizElement = divElement.getElementsByTagName('object')[0];
+  vizElement.style.width = '100%';
+  vizElement.style.height = '700px';  // ✅ FIXED HEIGHT
+  var scriptElement = document.createElement('script');
+  scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+  vizElement.parentNode.insertBefore(scriptElement, vizElement);
+</script>
+<div class="footer">
+<br><br>
+<a href="fromscratch.html">Return to Library</a>
+<br><br><br>
+</div>
+</html>
